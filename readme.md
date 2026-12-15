@@ -1,3 +1,6 @@
+> **FOnline fork.** This repository is not the official WebSocket++ project and is not endorsed by it. Upstream is dormant; this fork carries a port to current standalone Asio without deprecated APIs.
+> Base: zaphoyd/websocketpp `0.8.2`. Reason, differences and known issues: [FONLINE_FORK.md](FONLINE_FORK.md).
+
 WebSocket++ (0.8.2)
 ==========================
 

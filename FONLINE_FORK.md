@@ -28,7 +28,8 @@ this fork are listed here.
 
 1. **Asio port.** `io_context`, `executor_work_guard`, `bind_executor`, `asio::post`, `results_type`,
    `expiry()`, `restart()` and `get_io_context()` replace the removed Asio APIs. Deprecated aliases
-   (`get_io_service()`, `reset()`, `io_service_ptr`) are not kept.
+   (`get_io_service()`, `reset()`, `io_service_ptr`) are not kept. The listen backlog default is
+   `socket_base::max_listen_connections`, the new name of `max_connections`.
 2. **Warning fixes** for current compilers: `static_cast` in `frame.hpp`, `common/md5.hpp` and
    `sha1/sha1.hpp` (also in upstream `develop`, PR #955), C++20 constructor spellings (also in upstream
    `develop`, #991), and `if constexpr` in `processors/hybi13.hpp`, `frame.hpp` and
@@ -37,7 +38,10 @@ this fork are listed here.
    check and a runtime check; behaviour is the same as upstream.
 4. **Output pacing.** `set_output_drained_handler()` on a connection reports that a transport write
    finished with no further message queued. Upstream offers only a byte count to poll.
-5. **Accept retry.** After a failed accept the server waits 500 ms before the next attempt; upstream
+5. **Handler memory.** `transport/asio/base.hpp` gives handlers an associated allocator. Current Asio
+   ignores the `asio_handler_allocate` hooks of upstream, which left the per-connection reuse of handler
+   memory inactive.
+6. **Accept retry.** After a failed accept the server waits 500 ms before the next attempt; upstream
    restarts at once and spins while the process is out of descriptors. A failed restart is logged with
    its own error instead of the previous one.
 
@@ -45,16 +49,6 @@ Code edits carry a `(FOnline Patch)` comment with the reason; the Asio renames h
 
 The FOnline engine consumes this fork as a trimmed vendored copy (`ThirdParty/websocketpp/` of the
 engine repository, without docs, examples, tests and tutorials).
-
-## Known issues (to be fixed in this fork)
-
-- The Asio port renamed the public error `invalid_host_service` to `invalid_host_context`, its message,
-  and the `service` parameter of `listen(host, service)`, although "service" there means a port or
-  service name rather than `io_service`. Code written for upstream 0.8.2 has to use the new name.
-- `transport/asio/endpoint.hpp` uses `SOMAXCONN` where `socket_base::max_listen_connections` is the
-  replacement for the removed `max_connections`.
-- `transport/asio/base.hpp` still defines `asio_handler_allocate`/`deallocate`; current Asio no longer
-  calls them, so handler memory reuse is inactive.
 
 ## Branches, tags and upstream tracking
 

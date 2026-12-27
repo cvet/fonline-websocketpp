@@ -23,7 +23,8 @@ one.
 
 ## What differs from upstream 0.8.2
 
-All changes are in `websocketpp/`, `changelog.md` and `roadmap.md`.
+All changes are in `websocketpp/`. `changelog.md` and `roadmap.md` are the upstream files; the changes of
+this fork are listed here.
 
 1. **Asio port.** `io_context`, `executor_work_guard`, `bind_executor`, `asio::post`, `results_type`,
    `expiry()`, `restart()` and `get_io_context()` replace the removed Asio APIs. Deprecated aliases
@@ -34,15 +35,22 @@ All changes are in `websocketpp/`, `changelog.md` and `roadmap.md`.
    `transport/asio/connection.hpp`. Upstream still supports C++11/14, so the last group is ours only.
 3. **hybi13 frame check.** The payload-size test for 32-bit targets is split into a compile-time size
    check and a runtime check; behaviour is the same as upstream.
+4. **Output pacing.** `set_output_drained_handler()` on a connection reports that a transport write
+   finished with no further message queued. Upstream offers only a byte count to poll.
+5. **Accept retry.** After a failed accept the server waits 500 ms before the next attempt; upstream
+   restarts at once and spins while the process is out of descriptors. A failed restart is logged with
+   its own error instead of the previous one.
+
+Code edits carry a `(FOnline Patch)` comment with the reason; the Asio renames have one per file.
 
 The FOnline engine consumes this fork as a trimmed vendored copy (`ThirdParty/websocketpp/` of the
 engine repository, without docs, examples, tests and tutorials).
 
 ## Known issues (to be fixed in this fork)
 
-- `transport/asio/base.hpp` and `endpoint.hpp`: a search-and-replace renamed the public error
-  `invalid_host_service` to `invalid_host_context` and rewrote the `listen(host, service)`
-  documentation; the original name, message ("Invalid host or service") and wording are to be restored.
+- The Asio port renamed the public error `invalid_host_service` to `invalid_host_context`, its message,
+  and the `service` parameter of `listen(host, service)`, although "service" there means a port or
+  service name rather than `io_service`. Code written for upstream 0.8.2 has to use the new name.
 - `transport/asio/endpoint.hpp` uses `SOMAXCONN` where `socket_base::max_listen_connections` is the
   replacement for the removed `max_connections`.
 - `transport/asio/base.hpp` still defines `asio_handler_allocate`/`deallocate`; current Asio no longer
